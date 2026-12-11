@@ -1,4 +1,4 @@
-import { ChatCompletionRequestMessage } from 'openai';
+import OpenAI from 'openai';
 import { AiEngine } from './Engine';
 import { getConfig } from '../commands/config';
 
@@ -10,7 +10,7 @@ type TestMockType = typeof TEST_MOCK_TYPES[number];
 
 export class TestAi implements AiEngine {
   async generateCommitMessage(
-    _messages: Array<ChatCompletionRequestMessage>
+    _messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
   ): Promise<string | undefined> {
     const config = getConfig();
     switch (config?.OCO_TEST_MOCK_TYPE as TestMockType | undefined) {

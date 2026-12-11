@@ -1,4 +1,4 @@
-import { ChatCompletionRequestMessage } from 'openai';
+import OpenAI from 'openai';
 import { AiEngine } from './Engine';
 import { Content, GenerativeModel, GoogleGenerativeAI, HarmBlockThreshold, HarmCategory, Part } from '@google/generative-ai';
 import { CONFIG_MODES, ConfigType, DEFAULT_TOKEN_LIMITS, getConfig, MODEL_LIST } from '../commands/config';
@@ -29,7 +29,7 @@ export class Gemini implements AiEngine {
     this.warmup();
   }
 
-  async generateCommitMessage(messages: ChatCompletionRequestMessage[]): Promise<string | undefined> {
+  async generateCommitMessage(messages: OpenAI.Chat.ChatCompletionMessageParam[]): Promise<string | undefined> {
     const systemInstruction = messages.filter(m => m.role === 'system')
       .map(m => m.content)
       .join('\n');

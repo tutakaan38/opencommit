@@ -1,5 +1,5 @@
 import axios, { AxiosError } from 'axios';
-import { ChatCompletionRequestMessage } from 'openai';
+import OpenAI from 'openai';
 import { AiEngine } from './Engine';
 
 import {
@@ -20,7 +20,7 @@ export class OllamaAi implements AiEngine {
     this.url = url ?? config?.OCO_OLLAMA_API_URL ?? 'http://localhost:11434/api/chat';
   }
   async generateCommitMessage(
-    messages: Array<ChatCompletionRequestMessage>
+    messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
   ): Promise<string | undefined> {
     const model = this.model;
 
@@ -43,7 +43,7 @@ export class OllamaAi implements AiEngine {
 
       const message = response.data.message;
 
-      return message?.content;
+      return (message?.content ?? undefined);
     } catch (err: any) {
       const message = err.response?.data?.error ?? err.message;
       throw new Error('local model issues. details: ' + message);

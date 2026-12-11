@@ -1,5 +1,5 @@
 import axios, { AxiosError } from 'axios';
-import { ChatCompletionRequestMessage } from 'openai';
+import OpenAI from 'openai';
 import { AiEngine } from './Engine';
 
 import {
@@ -11,10 +11,10 @@ const config = getConfig();
 export class FlowiseAi implements AiEngine {
 
   async generateCommitMessage(
-    messages: Array<ChatCompletionRequestMessage>
+    messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
   ): Promise<string | undefined> {
 
-    const gitDiff = messages[ messages.length - 1 ]?.content?.replace(/\\/g, '\\\\')  
+    const gitDiff = (messages[ messages.length - 1 ]?.content as string)?.replace(/\\/g, '\\\\')  
                                                             .replace(/"/g, '\\"')    
                                                             .replace(/\n/g, '\\n')   
                                                             .replace(/\r/g, '\\r')   
