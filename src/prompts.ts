@@ -1,7 +1,4 @@
-import {
-  ChatCompletionRequestMessage,
-  ChatCompletionRequestMessageRoleEnum
-} from 'openai';
+import OpenAI from 'openai';
 
 import { note } from '@clack/prompts';
 
@@ -22,8 +19,8 @@ export const IDENTITY =
 const INIT_MAIN_PROMPT = (
   language: string,
   fullGitMojiSpec: boolean
-): ChatCompletionRequestMessage => ({
-  role: ChatCompletionRequestMessageRoleEnum.System,
+): OpenAI.Chat.ChatCompletionMessageParam => ({
+  role: 'system',
   content: `${IDENTITY} Your mission is to create clean and comprehensive commit messages as per the ${
     fullGitMojiSpec ? 'GitMoji specification' : 'conventional commit convention'
   } and explain WHAT were the changes and mainly WHY the changes were done. I'll send you an output of 'git diff --staged' command, and you are to convert it into a commit message.
@@ -123,8 +120,8 @@ const INIT_MAIN_PROMPT = (
     Use the present tense. Lines must not be longer than 74 characters. Use ${language} for the commit message.`
 });
 
-export const INIT_DIFF_PROMPT: ChatCompletionRequestMessage = {
-  role: ChatCompletionRequestMessageRoleEnum.User,
+export const INIT_DIFF_PROMPT: OpenAI.Chat.ChatCompletionMessageParam = {
+  role: 'user',
   content: `diff --git a/src/server.ts b/src/server.ts
     index ad4db42..f3b18a9 100644
     --- a/src/server.ts
@@ -153,8 +150,8 @@ export const INIT_DIFF_PROMPT: ChatCompletionRequestMessage = {
 
 const INIT_CONSISTENCY_PROMPT = (
   translation: ConsistencyPrompt
-): ChatCompletionRequestMessage => ({
-  role: ChatCompletionRequestMessageRoleEnum.Assistant,
+): OpenAI.Chat.ChatCompletionMessageParam => ({
+  role: 'assistant',
   content: `${
     config?.OCO_EMOJI
       ? `🐛 ${removeConventionalCommitWord(translation.commitFix)}`
@@ -170,7 +167,7 @@ ${config?.OCO_DESCRIPTION ? translation.commitDescription : ''}`
 
 export const getMainCommitPrompt = async (
   fullGitMojiSpec: boolean
-): Promise<ChatCompletionRequestMessage[]> => {
+): Promise<OpenAI.Chat.ChatCompletionMessageParam[]> => {
   switch (config?.OCO_PROMPT_MODULE) {
     case '@commitlint':
       if (!(await utils.commitlintLLMConfigExists())) {

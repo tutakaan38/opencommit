@@ -2,7 +2,7 @@ import axios from 'axios';
 import chalk from 'chalk';
 
 import Anthropic from '@anthropic-ai/sdk';
-import {ChatCompletionRequestMessage} from 'openai'
+import OpenAI from 'openai'
 import { MessageCreateParamsNonStreaming, MessageParam } from '@anthropic-ai/sdk/resources';
 
 import { intro, outro } from '@clack/prompts';
@@ -68,7 +68,7 @@ export class AnthropicAi implements AiEngine {
   }
 
   public generateCommitMessage = async (
-    messages: Array<ChatCompletionRequestMessage>
+    messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
   ): Promise<string | undefined> => {
 
     const systemMessage = messages.find(msg => msg.role === 'system')?.content as string;
@@ -88,7 +88,7 @@ export class AnthropicAi implements AiEngine {
         .reduce((a, b) => a + b, 0);
 
       if (REQUEST_TOKENS > MAX_TOKENS_INPUT - MAX_TOKENS_OUTPUT) {
-        throw new Error(GenerateCommitMessageErrorEnum.tooMuchTokens);
+        throw new Error(String(GenerateCommitMessageErrorEnum.tooMuchTokens));
       }
 
       const data  = await this.anthropicAI.messages.create(params);

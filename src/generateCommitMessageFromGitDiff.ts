@@ -1,7 +1,4 @@
-import {
-  ChatCompletionRequestMessage,
-  ChatCompletionRequestMessageRoleEnum
-} from 'openai';
+import OpenAI from 'openai';
 
 import { DEFAULT_TOKEN_LIMITS, getConfig } from './commands/config';
 import { getMainCommitPrompt } from './prompts';
@@ -19,13 +16,13 @@ const MAX_TOKENS_OUTPUT =
 const generateCommitMessageChatCompletionPrompt = async (
   diff: string,
   fullGitMojiSpec: boolean
-): Promise<Array<ChatCompletionRequestMessage>> => {
+): Promise<Array<OpenAI.Chat.ChatCompletionMessageParam>> => {
   const INIT_MESSAGES_PROMPT = await getMainCommitPrompt(fullGitMojiSpec);
 
   const chatContextAsCompletionRequest = [...INIT_MESSAGES_PROMPT];
 
   chatContextAsCompletionRequest.push({
-    role: ChatCompletionRequestMessageRoleEnum.User,
+    role: 'user',
     content: diff
   });
 
@@ -83,7 +80,7 @@ export const generateCommitMessageByDiff = async (
     const commitMessage = await engine.generateCommitMessage(messages);
 
     if (!commitMessage)
-      throw new Error(GenerateCommitMessageErrorEnum.emptyMessage);
+      throw new Error(String(GenerateCommitMessageErrorEnum.emptyMessage));
 
     return commitMessage;
   } catch (error) {
@@ -139,7 +136,7 @@ function splitDiff(diff: string, maxChangeLength: number) {
   let currentDiff = '';
 
   if (maxChangeLength <= 0) {
-    throw new Error(GenerateCommitMessageErrorEnum.outputTokensTooHigh);
+    throw new Error(String(GenerateCommitMessageErrorEnum.outputTokensTooHigh));
   }
 
   for (let line of lines) {

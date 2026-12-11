@@ -1,5 +1,5 @@
 import { Gemini } from '../../src/engine/gemini';
-import { ChatCompletionRequestMessage } from 'openai';
+import OpenAI from 'openai';
 import { GenerativeModel, GoogleGenerativeAI } from '@google/generative-ai';
 import { ConfigType, getConfig } from '../../src/commands/config';
 
@@ -90,7 +90,7 @@ describe('Gemini', () => {
     mockWarmup = jest.spyOn(Gemini.prototype as any, 'warmup').mockImplementation(noop);
     mockGemini();
     
-    const messages: ChatCompletionRequestMessage[] = [
+    const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
       { role: 'system', content: 'system message' },
       { role: 'assistant', content: 'assistant message' },
     ];

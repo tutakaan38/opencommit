@@ -1,9 +1,7 @@
 import axios from 'axios';
 import chalk from 'chalk';
 import { execa } from 'execa';
-import {
-  ChatCompletionRequestMessage,
-} from 'openai';
+import OpenAI from 'openai';
 
 import { OpenAIClient, AzureKeyCredential } from '@azure/openai';
 
@@ -64,15 +62,15 @@ export class Azure implements AiEngine {
   }
 
   public generateCommitMessage = async (
-    messages: Array<ChatCompletionRequestMessage>
+    messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
   ): Promise<string | undefined> => {
     try {
       const REQUEST_TOKENS = messages
-        .map((msg) => tokenCount(msg.content) + 4)
+        .map((msg) => tokenCount(typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content ?? '')) + 4)
         .reduce((a, b) => a + b, 0);
 
       if (REQUEST_TOKENS > MAX_TOKENS_INPUT - MAX_TOKENS_OUTPUT) {
-        throw new Error(GenerateCommitMessageErrorEnum.tooMuchTokens);
+        throw new Error(String(GenerateCommitMessageErrorEnum.tooMuchTokens));
       }
 
       const data = await this.openAI.getChatCompletions(MODEL, messages);
@@ -82,7 +80,7 @@ export class Azure implements AiEngine {
       if (message?.content === null) {
         return undefined;
       }
-      return message?.content;
+      return (message?.content ?? undefined);
     } catch (error) {
       outro(`${chalk.red('✖')} ${MODEL}`);
 

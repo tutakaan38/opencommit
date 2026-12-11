@@ -1,7 +1,7 @@
-import { ChatCompletionRequestMessage } from 'openai';
+import OpenAI from 'openai';
 
 export interface AiEngine {
   generateCommitMessage(
-    messages: Array<ChatCompletionRequestMessage>
+    messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
   ): Promise<string | undefined>;
 }

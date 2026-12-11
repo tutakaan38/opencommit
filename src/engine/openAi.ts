@@ -2,11 +2,7 @@ import axios from 'axios';
 import chalk from 'chalk';
 import { execa } from 'execa';
 
-import {
-  ChatCompletionRequestMessage,
-  Configuration as OpenAiApiConfiguration,
-  OpenAIApi
-} from 'openai';
+import OpenAI from 'openai';
 
 import { intro, outro } from '@clack/prompts';
 
@@ -65,20 +61,20 @@ if (provider === 'openai' &&
 
 export class OpenAi implements AiEngine {
   
-  private openAiApiConfiguration = new OpenAiApiConfiguration({
+  private openAiApiConfiguration = new OpenAI({
     apiKey: apiKey
   });
-  private openAI!: OpenAIApi;
+  private openAI!: OpenAI;
 
   constructor() {
     if (basePath) {
-      this.openAiApiConfiguration.basePath = basePath;
+      this.openAiApiConfiguration.baseURL = basePath;
     }
-    this.openAI = new OpenAIApi(this.openAiApiConfiguration);
+    this.openAI = new OpenAI({ apiKey: this.openAiApiConfiguration.apiKey, baseURL: this.openAiApiConfiguration.baseURL });
   }
 
   public generateCommitMessage = async (
-    messages: Array<ChatCompletionRequestMessage>
+    messages: Array<OpenAI.Chat.ChatCompletionMessageParam>
   ): Promise<string | undefined> => {
     const params = {
       model: MODEL,
@@ -93,14 +89,14 @@ export class OpenAi implements AiEngine {
         .reduce((a, b) => a + b, 0);
 
       if (REQUEST_TOKENS > MAX_TOKENS_INPUT - MAX_TOKENS_OUTPUT) {
-        throw new Error(GenerateCommitMessageErrorEnum.tooMuchTokens);
+        throw new Error(String(GenerateCommitMessageErrorEnum.tooMuchTokens));
       }
 
-      const { data } = await this.openAI.createChatCompletion(params);
+      const data = await this.openAI.chat.completions.create(params);
 
       const message = data.choices[0].message;
 
-      return message?.content;
+      return (message?.content ?? undefined);
     } catch (error) {
       outro(`${chalk.red('✖')} ${JSON.stringify(params)}`);
 
